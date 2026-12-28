@@ -1,23 +1,32 @@
-# Yu-An Chiou · Selected projects
+# Yu-An Chiou · Selected technical projects
 
-- [Netfix](#netfix) · Network monitoring and alerting · iSpan International, 2026
-- [Decentitle](#decentitle) · Front-end development · NTU FinTech Club, 2024
+| Project | My role | Organisation |
+| --- | --- | --- |
+| [Netfix](#netfix) | Network monitoring, log collection and alert testing | iSpan International · 2026 |
+| [Decentitle](#decentitle) | Front-end development | NTU FinTech Club · 2024 |
 
 ## Netfix
 
-**Centralised monitoring for a team network lab** · [One-page case study (PDF)](Netfix_Case_Study.pdf)
+**Centralised network monitoring and alerting** · [One-page case study (PDF)](Netfix_Case_Study.pdf)
 
-I built the monitoring component of our team’s lab. My goal was to check whether a change in traffic on a DNS server would trigger an alert and whether I would receive a second message when the alert cleared.
+For our team capstone, I set up monitoring for three physical devices. I then simulated a spike in DNS traffic and verified that I received a Telegram warning when traffic rose and a recovery message when the alert cleared.
 
-### What I set up
+### Network architecture
 
-- Configured LibreNMS to monitor CPU usage, memory and interface traffic via SNMP. The lab included Windows Server, Linux and a Cisco switch.
-- Centralised Syslog messages in Splunk Enterprise so I could search device events by host and time.
-- Configured Telegram notifications and tested the alert threshold with simulated DNS traffic.
+```mermaid
+flowchart TD
+    W["Windows Server"] --> L["LibreNMS host<br/>SNMP metrics and device logs"]
+    D["Linux DNS server"] --> L
+    C["Cisco switch"] --> L
+    L -->|Forwarded logs| S["Splunk Enterprise"]
+    L -->|Warnings and recovery messages| T["Private Telegram chat"]
+```
 
-### Following one alert through to recovery
+I configured LibreNMS to poll the devices over SNMP for CPU, memory and interface traffic data. The same host collected device logs and forwarded Syslog messages to Splunk Enterprise, where I could search by host and time. The inventory lists four devices because it includes the LibreNMS host itself.
 
-On 24 April 2026, LibreNMS recorded a **DNS Traffic Anomaly** at **17:43:34**. The Telegram warning carried the same event timestamp. A recovery message recorded **17:55:04**, 11 minutes and 30 seconds later.
+### DNS traffic test
+
+On 24 April 2026, LibreNMS and Telegram recorded the same event time for **DNS Traffic Anomaly**. The warning at **17:43:34** and recovery at **17:55:04** showed that the alert remained active for **11 minutes and 30 seconds**.
 
 | LibreNMS inventory | LibreNMS alert history |
 | --- | --- |
@@ -28,20 +37,22 @@ On 24 April 2026, LibreNMS recorded a **DNS Traffic Anomaly** at **17:43:34**. T
 | ![DNS Traffic Anomaly rule](assets/warning-rule.png) | ![Recovered from DNS Traffic Anomaly](assets/recovery-rule.png) |
 | ![Warning event at 17:43:34](assets/warning.png) | ![Recovery at 17:55:04 with an elapsed time of 11 minutes and 30 seconds](assets/recovery.png) |
 
-The elapsed time measures how long the alert stayed active. The messages show that both notifications reached Telegram. Measuring delivery latency would require separate receipt timestamps.
+### What the traffic graph can tell us
 
-### Interpreting a traffic graph
+![Aggregate inbound and outbound interface traffic on a Linux host](assets/traffic.png)
 
-![LibreNMS view of aggregate inbound and outbound traffic on a Linux host](assets/traffic.png)
+This graph comes from a separate monitoring interval. It shows how much traffic crossed the interface. To determine whether DNS accounted for a spike, I would check protocol-level records for the same period.
 
-This separate dashboard example shows aggregate interface traffic. To identify which protocol accounted for a spike in a live investigation, I would check protocol-level records for the same interval.
+### What I would change
 
-*Screenshots are excerpts from my capstone presentation. I cropped out hostnames, network addresses and account details.*
+In this lab, log delivery to Splunk depended on the LibreNMS host. I would have each device send logs directly to a Splunk input while LibreNMS continued polling over SNMP. To test that change, I would take the monitoring host offline and check whether new events from all three devices still appeared in Splunk.
+
+*I cropped the screenshots from my capstone slides to remove hostnames, network addresses and account details.*
 
 ## Decentitle
 
-**Front-end developer · NTU FinTech Club**
+**Front-end development · Recruitment and credential verification**
 
-I worked with another front-end developer on a recruitment dApp prototype. Our team explored how employers could verify applicants’ credentials against records issued on a blockchain.
+As one of two front-end developers, I helped build the user interface for a decentralised recruitment app (dApp). Our team designed the prototype so employers could check a candidate’s credentials against the issuer’s blockchain records.
 
-The [DoraHacks project page](https://dorahacks.io/build/20687/) shows the interface designs and proposed verification process. The [team page](https://dorahacks.io/build/20687/team) lists my front-end contribution under the name **Bailey**.
+The [DoraHacks project page](https://dorahacks.io/build/20687/) shows the interface designs and proposed verification process. The [team credits](https://dorahacks.io/build/20687/team) list me as **Bailey**.
